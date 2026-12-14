@@ -7,7 +7,8 @@ const global = new GlobalSolution();
 
 
 const loadDays = async (solutionKey = 'Javascript_2015',day=1) => {
-  return global.getYear(solutionKey)
+  const solution = global.getYear(solutionKey)
+  return solution.getDay(day)
 }
 
   /* GET home page */
@@ -35,8 +36,8 @@ const loadDays = async (solutionKey = 'Javascript_2015',day=1) => {
         res.json({
           year: year,
           day: parseInt(id),
-          part1: daySolution.imports[day].part1,
-          part2: daySolution.imports[day].part2
+          part1: daySolution.part1,
+          part2: daySolution.part2
         });
       }).catch(error => {
         console.error("Error inside promise = ", error);
