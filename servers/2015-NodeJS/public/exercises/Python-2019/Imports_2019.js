@@ -3,7 +3,7 @@ const path = require('path')
 
 const Imports_2019  = {}, END = 3;
 
-const Imports1019Promise = new Promise((resolve, reject)=>{
+const Imports2019Promise = new Promise((resolve, reject)=>{
     for(let i = 1; i <=END; i++){
         const fileName = `./day_${i}.py`
         const currentDaySolutions = {}
@@ -14,6 +14,8 @@ const Imports1019Promise = new Promise((resolve, reject)=>{
 
         
         python.stdout.on('data', (data) =>{
+            
+
             
             console.log("Inside stdout, #", i, " , data = ", data.toString())
             const modelData = data.toString().trim().split(" ").map(s => parseInt(s))
@@ -46,5 +48,5 @@ const Imports1019Promise = new Promise((resolve, reject)=>{
     }
 })
 
-module.exports = Imports1019Promise
+module.exports = Imports2019Promise
 
