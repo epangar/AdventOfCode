@@ -7,6 +7,7 @@ const global = new GlobalSolution();
 
 
 const loadDays = async (solutionKey = 'Javascript_2015',day=1) => {
+  await (global.ready || global.init())
   const solution = global.getYear(solutionKey)
   return solution.getDay(day)
 }
