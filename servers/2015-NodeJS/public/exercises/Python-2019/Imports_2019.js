@@ -8,7 +8,7 @@ const Imports1019Promise = new Promise((resolve, reject)=>{
         const fileName = `./day_${i}.py`
         const currentDaySolutions = {}
         const pythonScriptPath = path.resolve(__dirname, fileName);
-        const python = ChildProcess.spawn('python3', 
+        const python = ChildProcess.spawn('python', 
         [pythonScriptPath],
         {stdio: "pipe"})
 
