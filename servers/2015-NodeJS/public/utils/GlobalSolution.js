@@ -4,7 +4,7 @@ class GlobalSolution {
         this.Python_2019 = null;
         this.Typescript_2020 = null;
         this.Python_2026 = null;
-        this.init()
+        this.ready = this.init()
     }
 
     async init() {
