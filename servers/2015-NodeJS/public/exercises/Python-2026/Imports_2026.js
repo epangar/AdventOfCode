@@ -1,58 +1,63 @@
 const ChildProcess = require('child_process');
 const path = require('path')
 
-const loadDay = (i) => new Promise((resolve) => {
-        const fileName = `./day_${i}.py`
-        let stdout = ''
-        const pythonScriptPath = path.resolve(__dirname, fileName);
-        const python = ChildProcess.spawn('python', 
-        [pythonScriptPath],
-        {stdio: "pipe"})
+const pythonRunner = `
+import contextlib
+import io
+import json
+import runpy
+import sys
 
-        python.stdout.on('data', (data) =>{
-            stdout += data.toString()
-        })
+day_number = sys.argv[1]
+script_path = sys.argv[2]
+script_output = io.StringIO()
 
-        python.stderr.on('data', (data) => {
-            console.warn(`Day ${i} warning: ${data}`);
-        });
-        
-        python.on('close', (code) => {
-            if (stdout.trim()) {
-                console.log(`Day ${i} stdout:\n${stdout.trimEnd()}`);
+with contextlib.redirect_stdout(script_output):
+    namespace = runpy.run_path(script_path, run_name='__main__')
+
+day = namespace['day' + day_number]
+print(script_output.getvalue(), end='')
+print(json.dumps([day.first, day.second]))
+`
+
+const loadDay = (dayNumber) => new Promise((resolve) => {
+    const scriptPath = path.resolve(__dirname, `./day_${dayNumber}.py`);
+
+    ChildProcess.execFile(
+        'python',
+        ['-c', pythonRunner, dayNumber.toString(), scriptPath],
+        (error, stdout, stderr) => {
+            if (stderr.trim()) {
+                console.warn(`Day ${dayNumber} warning: ${stderr.trim()}`);
             }
 
-            if (code !== 0) {
-                console.warn(`Day ${i} did not finish (code ${code}); using zero values.`);
+            if (error) {
+                console.warn(`Day ${dayNumber} did not finish: ${error.message}`);
                 resolve({ part1: 0, part2: 0 });
                 return;
             }
 
-            const finalLine = stdout.trim().split(/\r?\n/).pop().trim()
-            const match = finalLine.match(/^(.+)\s+(-?\d+)$/)
+            const lines = stdout.trim().split(/\r?\n/)
+            const finalLine = lines.pop()
 
-            if (!match) {
-                console.warn(`Day ${i} produced an unexpected output; using zero values.`);
-                resolve({ part1: 0, part2: 0 });
-                return;
+            if (lines.length) {
+                console.log(`Day ${dayNumber} stdout:\n${lines.join('\n')}`);
             }
 
             try {
-                const part1 = JSON.parse(
-                    match[1].replace(/\(/g, '[').replace(/\)/g, ']')
-                )
-                resolve({ part1, part2: parseInt(match[2], 10) });
-            } catch (error) {
-                console.warn(`Day ${i} output could not be parsed: ${error.message}`);
+                const parsed = JSON.parse(finalLine)
+
+                if (!Array.isArray(parsed) || parsed.length !== 2) {
+                    throw new Error('expected a two-element JSON array')
+                }
+
+                resolve({ part1: parsed[0], part2: parsed[1] });
+            } catch (parseError) {
+                console.warn(`Day ${dayNumber} output could not be parsed: ${parseError.message}`);
                 resolve({ part1: 0, part2: 0 });
             }
-        });
-
-        python.on('error', (error) => {
-            console.warn(`Day ${i} could not be started: ${error.message}`);
-            resolve({ part1: 0, part2: 0 });
-        });
+        }
+    )
 })
 
 module.exports = loadDay
-

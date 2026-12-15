@@ -8,4 +8,5 @@ class Day3:
     def calculate_first(self, arr_input):
         # print(arr_input)
         pass
-print(Day3().first, Day3().second)
+day3 = Day3() 
+print(day3.input, day3.first, day3.second)
